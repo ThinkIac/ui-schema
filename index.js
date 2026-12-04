@@ -34,6 +34,11 @@ export function validateSurface(surface) {
       }
     }
   }
+  if (surface.kind === 'settings-form' && (!surface.forms?.preferences
+    || !Object.hasOwn(surface.actions, surface.submitAction)
+    || surface.actions[surface.submitAction].intent !== 'write')) {
+    return { valid: false, error: 'Formulário de preferências inválido.' };
+  }
   if (surface.extra !== undefined) {
     if (!surface.extra || typeof surface.extra !== 'object' || !['github-credentials'].includes(surface.extra.kind)) {
       return { valid: false, error: 'Extra de surface não permitido.' };

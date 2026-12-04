@@ -1,7 +1,8 @@
 <script>
   import { onMount } from 'svelte';
-  import MalteseSurface from './MalteseSurface.svelte';
+  import OpenAIIntegrationSurface from './OpenAIIntegrationSurface.svelte';
   import ProvidersSurface from './ProvidersSurface.svelte';
+  import SettingsFormSurface from './SettingsFormSurface.svelte';
   import SessionsSurface from './SessionsSurface.svelte';
   import McpSurface from './McpSurface.svelte';
   import GovernanceSurface from './GovernanceSurface.svelte';
@@ -11,6 +12,13 @@
   import PixabaySurface from './PixabaySurface.svelte';
   import InfiniGateCredentialsSurface from './InfiniGateCredentialsSurface.svelte';
   import ElevenLabsIntegrationSurface from './ElevenLabsIntegrationSurface.svelte';
+  import InstagramIntegrationSurface from './InstagramIntegrationSurface.svelte';
+  import CloudflareIntegrationSurface from './CloudflareIntegrationSurface.svelte';
+  import TabNewsIntegrationSurface from './TabNewsIntegrationSurface.svelte';
+  import DevtoIntegrationSurface from './DevtoIntegrationSurface.svelte';
+  import BothoodIntegrationSurface from './BothoodIntegrationSurface.svelte';
+  import MoltbookIntegrationSurface from './MoltbookIntegrationSurface.svelte';
+  import MalteseSurface from './MalteseSurface.svelte';
 
   export let surface;
   export let state = {};
@@ -143,6 +151,31 @@
   </section>
   {:else if surface?.kind === 'providers-catalog'}
   <ProvidersSurface {surface} {state} {actionUrl} />
+{:else if surface?.kind === 'declared-models'}
+  <section class="surface">
+    {#each [...new Set((state.models || []).map(model => model.provider))] as provider}
+      <section class="form-section">
+        <h3>{provider}</h3>
+        <ul>
+          {#each state.models.filter(model => model.provider === provider) as model (model.key)}
+            <li>
+              {model.title || model.name || model.id}
+              {#if model.capabilities.length}<span class="muted">· {model.capabilities.join(', ')}</span>{/if}
+              {#if model.description}<div class="muted">{model.description}</div>{/if}
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {:else}
+      <p class="muted">Nenhum modelo disponível no catálogo LogosType.</p>
+    {/each}
+  </section>
+{:else if surface?.kind === 'openai-api' || surface?.kind === 'openai-cli'}
+  {#key surface.kind}
+    <OpenAIIntegrationSurface mode={surface.kind === 'openai-api' ? 'api' : 'cli'} adapterEnabled={state.enabled} {actionUrl} />
+  {/key}
+{:else if surface?.kind === 'settings-form'}
+  <SettingsFormSurface {surface} {state} {actionUrl} />
 {:else if surface?.kind === 'session-preferences'}
   <SessionsSurface {surface} {state} {actionUrl} />
 {:else if surface?.kind === 'mcp-providers'}
@@ -161,6 +194,18 @@
   <InfiniGateCredentialsSurface {surface} {state} {actionUrl} />
 {:else if surface?.kind === 'elevenlabs-integration'}
   <ElevenLabsIntegrationSurface {surface} {state} {actionUrl} />
+{:else if surface?.kind === 'instagram-integration'}
+  <InstagramIntegrationSurface {surface} {state} {actionUrl} />
+{:else if surface?.kind === 'cloudflare-integration'}
+  <CloudflareIntegrationSurface {surface} {state} {actionUrl} />
+{:else if surface?.kind === 'tabnews-integration'}
+  <TabNewsIntegrationSurface {surface} {state} {actionUrl} />
+{:else if surface?.kind === 'devto-integration'}
+  <DevtoIntegrationSurface {surface} {state} {actionUrl} />
+{:else if surface?.kind === 'bothood-integration'}
+  <BothoodIntegrationSurface {surface} {state} {actionUrl} />
+{:else if surface?.kind === 'moltbook-integration'}
+  <MoltbookIntegrationSurface {surface} {state} {actionUrl} />
 {:else if surface?.kind === 'maltese-session' || surface?.kind === 'maltese-defaults'}
   <MalteseSurface {surface} {state} {actionUrl} />
 {:else}<p class="notice error">Surface não suportada pelo renderer.</p>{/if}
